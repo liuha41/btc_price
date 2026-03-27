@@ -101,6 +101,56 @@ function createTray() {
   });
 }
 
+function showContextMenu() {
+  const intervalSubmenu = [
+    { label: '30秒', type: 'radio', checked: currentInterval === 30000, click: () => setRefreshInterval(30) },
+    { label: '60秒', type: 'radio', checked: currentInterval === 60000, click: () => setRefreshInterval(60) },
+    { label: '2分钟', type: 'radio', checked: currentInterval === 120000, click: () => setRefreshInterval(120) },
+    { label: '5分钟', type: 'radio', checked: currentInterval === 300000, click: () => setRefreshInterval(300) }
+  ];
+
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: '显示/隐藏',
+      click: () => {
+        if (mainWindow) {
+          if (mainWindow.isVisible()) {
+            mainWindow.hide();
+          } else {
+            mainWindow.show();
+          }
+        }
+      }
+    },
+    {
+      label: '刷新价格',
+      click: () => {
+        fetchPrice();
+      }
+    },
+    {
+      label: '刷新间隔',
+      submenu: intervalSubmenu
+    },
+    {
+      label: '查看详情',
+      click: () => {
+        shell.openExternal('https://www.coingecko.com/en/coins/bitcoin');
+      }
+    },
+    { type: 'separator' },
+    {
+      label: '退出',
+      click: () => {
+        app.isQuitting = true;
+        app.quit();
+      }
+    }
+  ]);
+
+  contextMenu.popup({ window: mainWindow });
+}
+
 async function fetchPrice() {
   if (isFetching) {
     return;
@@ -159,16 +209,24 @@ function startPriceRefresh() {
   refreshInterval = setInterval(fetchPrice, currentInterval);
 }
 
-ipcMain.on('get-price', () => {
-  fetchPrice();
-});
-
-ipcMain.on('set-interval', (event, interval) => {
-  currentInterval = interval * 1000;
+function setRefreshInterval(seconds) {
+  currentInterval = seconds * 1000;
   if (refreshInterval) {
     clearInterval(refreshInterval);
   }
   refreshInterval = setInterval(fetchPrice, currentInterval);
+}
+
+ipcMain.on('get-price', () => {
+  fetchPrice();
+});
+
+ipcMain.on('show-context-menu', () => {
+  showContextMenu();
+});
+
+ipcMain.on('set-interval', (event, interval) => {
+  setRefreshInterval(interval);
 });
 
 ipcMain.on('open-coingecko', () => {

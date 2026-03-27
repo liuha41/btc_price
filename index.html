@@ -124,75 +124,6 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.5; }
     }
-
-    .context-menu {
-      position: fixed;
-      background: rgba(40, 40, 40, 0.95);
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 4px 0;
-      min-width: 120px;
-      -webkit-app-region: no-drag;
-      display: none;
-      z-index: 1000;
-    }
-
-    .context-menu.show {
-      display: block;
-    }
-
-    .context-menu-item {
-      padding: 8px 16px;
-      font-size: 13px;
-      color: #FFFFFF;
-      cursor: pointer;
-    }
-
-    .context-menu-item:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .context-menu-separator {
-      height: 1px;
-      background: rgba(255, 255, 255, 0.1);
-      margin: 4px 0;
-    }
-
-    .interval-menu {
-      position: fixed;
-      background: rgba(40, 40, 40, 0.95);
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 4px 0;
-      min-width: 100px;
-      -webkit-app-region: no-drag;
-      display: none;
-      z-index: 1001;
-    }
-
-    .interval-menu.show {
-      display: block;
-    }
-
-    .interval-menu-item {
-      padding: 8px 16px;
-      font-size: 13px;
-      color: #FFFFFF;
-      cursor: pointer;
-    }
-
-    .interval-menu-item:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .interval-menu-item.selected {
-      color: #00C853;
-    }
-
-    .submenu-indicator {
-      float: right;
-      margin-left: 8px;
-    }
   </style>
 </head>
 <body>
@@ -217,24 +148,6 @@
     </div>
   </div>
 
-  <div class="context-menu" id="contextMenu">
-    <div class="context-menu-item" id="menuShowHide">显示/隐藏</div>
-    <div class="context-menu-item" id="menuRefresh">刷新价格</div>
-    <div class="context-menu-item" id="menuInterval">
-      刷新间隔<span class="submenu-indicator">▶</span>
-    </div>
-    <div class="context-menu-item" id="menuOpenWeb">查看详情</div>
-    <div class="context-menu-separator"></div>
-    <div class="context-menu-item" id="menuQuit">退出</div>
-  </div>
-
-  <div class="interval-menu" id="intervalMenu">
-    <div class="interval-menu-item" data-interval="30">30秒</div>
-    <div class="interval-menu-item selected" data-interval="60">60秒</div>
-    <div class="interval-menu-item" data-interval="120">2分钟</div>
-    <div class="interval-menu-item" data-interval="300">5分钟</div>
-  </div>
-
   <script>
     const priceEl = document.getElementById('price');
     const changeEl = document.getElementById('change');
@@ -242,8 +155,6 @@
     const changeValueEl = document.getElementById('changeValue');
     const updatedTimeEl = document.getElementById('updatedTime');
     const statusEl = document.getElementById('status');
-    const contextMenu = document.getElementById('contextMenu');
-    const intervalMenu = document.getElementById('intervalMenu');
 
     function formatPrice(price) {
       return new Intl.NumberFormat('en-US', {
@@ -322,14 +233,6 @@
       updatedTimeEl.textContent = `Error: ${message}`;
     }
 
-    function hideContextMenu() {
-      contextMenu.classList.remove('show');
-    }
-
-    function hideIntervalMenu() {
-      intervalMenu.classList.remove('show');
-    }
-
     window.electronAPI.onPriceUpdate((data) => {
       updateUI(data);
     });
@@ -343,68 +246,9 @@
       window.electronAPI.getPrice();
     });
 
-    document.addEventListener('click', () => {
-      hideContextMenu();
-      hideIntervalMenu();
-    });
-
-    document.addEventListener('contextmenu', (e) => {
+    document.getElementById('container').addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      console.log('Context menu triggered');
-      contextMenu.style.left = (e.clientX + 10) + 'px';
-      contextMenu.style.top = (e.clientY + 10) + 'px';
-      contextMenu.classList.add('show');
-    });
-
-    document.getElementById('container').addEventListener('dblclick', () => {
-      window.electronAPI.openCoinGecko();
-    });
-
-    document.getElementById('menuShowHide').addEventListener('click', () => {
-      hideContextMenu();
-      window.electronAPI.getPrice();
-    });
-
-    document.getElementById('menuRefresh').addEventListener('click', () => {
-      hideContextMenu();
-      showLoading();
-      window.electronAPI.getPrice();
-    });
-
-    document.getElementById('menuInterval').addEventListener('click', (e) => {
-      e.stopPropagation();
-      const rect = contextMenu.getBoundingClientRect();
-      let left = rect.right + 4;
-      const menuWidth = 100;
-      if (left + menuWidth > window.screen.width) {
-        left = rect.left - menuWidth - 4;
-      }
-      if (left < 0) left = rect.left;
-      intervalMenu.style.left = left + 'px';
-      intervalMenu.style.top = rect.top + 'px';
-      intervalMenu.classList.add('show');
-    });
-
-    document.querySelectorAll('.interval-menu-item').forEach(item => {
-      item.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const interval = parseInt(item.dataset.interval);
-        document.querySelectorAll('.interval-menu-item').forEach(i => i.classList.remove('selected'));
-        item.classList.add('selected');
-        hideIntervalMenu();
-        hideContextMenu();
-        window.electronAPI.setInterval(interval);
-      });
-    });
-
-    document.getElementById('menuOpenWeb').addEventListener('click', () => {
-      hideContextMenu();
-      window.electronAPI.openCoinGecko();
-    });
-
-    document.getElementById('menuQuit').addEventListener('click', () => {
-      hideContextMenu();
-      window.electronAPI.quit();
+      window.electronAPI.showContextMenu();
     });
   </script>
 </body>
