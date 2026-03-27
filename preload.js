@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('electronAPI', {
   getPrice: () => ipcRenderer.send('get-price'),
   openCoinGecko: () => ipcRenderer.send('open-coingecko'),
+  quit: () => ipcRenderer.send('quit-app'),
   onPriceUpdate: (callback) => {
     ipcRenderer.on('price-update', (event, data) => callback(data));
   },

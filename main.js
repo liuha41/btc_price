@@ -146,6 +146,11 @@ ipcMain.on('open-coingecko', () => {
   shell.openExternal('https://www.coingecko.com/en/coins/bitcoin');
 });
 
+ipcMain.on('quit-app', () => {
+  app.isQuitting = true;
+  app.quit();
+});
+
 app.whenReady().then(() => {
   createWindow();
   createTray();
