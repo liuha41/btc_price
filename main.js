@@ -15,11 +15,11 @@ function createWindow() {
     width: 220,
     height: 140,
     frame: false,
-    transparent: true,
+    transparent: false,
     alwaysOnTop: true,
     resizable: false,
     skipTaskbar: false,
-    hasShadow: false,
+    hasShadow: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -120,7 +120,6 @@ async function fetchPrice() {
       }
     }
   } catch (error) {
-    console.error('Failed to fetch price:', error);
     retryCount++;
 
     if (retryCount < MAX_RETRIES) {
