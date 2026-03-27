@@ -351,8 +351,18 @@
     document.getElementById('container').addEventListener('contextmenu', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      contextMenu.style.left = '8px';
-      contextMenu.style.top = '8px';
+      let x = e.screenX;
+      let y = e.screenY;
+      const menuWidth = 140;
+      const menuHeight = 200;
+      if (x + menuWidth > window.screen.width) {
+        x = window.screen.width - menuWidth - 10;
+      }
+      if (y + menuHeight > window.screen.height) {
+        y = window.screen.height - menuHeight - 10;
+      }
+      contextMenu.style.left = x + 'px';
+      contextMenu.style.top = y + 'px';
       contextMenu.classList.add('show');
     });
 
@@ -374,10 +384,10 @@
     document.getElementById('menuInterval').addEventListener('click', (e) => {
       e.stopPropagation();
       const rect = contextMenu.getBoundingClientRect();
-      const intervalRect = intervalMenu.getBoundingClientRect();
       let left = rect.right + 4;
-      if (left + intervalRect.width > window.innerWidth) {
-        left = rect.left - intervalRect.width - 4;
+      const menuWidth = 100;
+      if (left + menuWidth > window.screen.width) {
+        left = rect.left - menuWidth - 4;
       }
       if (left < 0) left = rect.left;
       intervalMenu.style.left = left + 'px';
