@@ -7,6 +7,7 @@ let priceData = { usd: null, usd_24h_change: null, last_updated: null };
 let retryCount = 0;
 const MAX_RETRIES = 3;
 let refreshInterval = null;
+let currentInterval = 60000;
 
 const API_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true';
 
@@ -134,11 +135,22 @@ async function fetchPrice() {
 
 function startPriceRefresh() {
   fetchPrice();
-  refreshInterval = setInterval(fetchPrice, 60000);
+  if (refreshInterval) {
+    clearInterval(refreshInterval);
+  }
+  refreshInterval = setInterval(fetchPrice, currentInterval);
 }
 
 ipcMain.on('get-price', () => {
   fetchPrice();
+});
+
+ipcMain.on('set-interval', (event, interval) => {
+  currentInterval = interval * 1000;
+  if (refreshInterval) {
+    clearInterval(refreshInterval);
+  }
+  refreshInterval = setInterval(fetchPrice, currentInterval);
 });
 
 ipcMain.on('open-coingecko', () => {

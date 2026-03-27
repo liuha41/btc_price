@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getPrice: () => ipcRenderer.send('get-price'),
   openCoinGecko: () => ipcRenderer.send('open-coingecko'),
   quit: () => ipcRenderer.send('quit-app'),
+  setInterval: (interval) => ipcRenderer.send('set-interval', interval),
   onPriceUpdate: (callback) => {
     ipcRenderer.on('price-update', (event, data) => callback(data));
   },
