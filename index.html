@@ -354,9 +354,8 @@
 
     document.getElementById('container').addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      const rect = document.getElementById('container').getBoundingClientRect();
-      contextMenu.style.left = `${e.clientX - rect.left}px`;
-      contextMenu.style.top = `${e.clientY - rect.top}px`;
+      contextMenu.style.left = `${e.clientX}px`;
+      contextMenu.style.top = `${e.clientY}px`;
       contextMenu.classList.add('show');
     });
 

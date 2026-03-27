@@ -8,6 +8,7 @@ let retryCount = 0;
 const MAX_RETRIES = 3;
 let refreshInterval = null;
 let currentInterval = 60000;
+let isFetching = false;
 
 const API_URL = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true';
 
@@ -101,8 +102,23 @@ function createTray() {
 }
 
 async function fetchPrice() {
+  if (isFetching) {
+    return;
+  }
+
+  isFetching = true;
+
   try {
     const response = await fetch(API_URL);
+
+    if (response.status === 429) {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('price-error', { message: 'API 限流，请稍后再试', retryCount: 0 });
+      }
+      isFetching = false;
+      return;
+    }
+
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
@@ -130,6 +146,8 @@ async function fetchPrice() {
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('price-error', { message: error.message, retryCount });
     }
+  } finally {
+    isFetching = false;
   }
 }
 
