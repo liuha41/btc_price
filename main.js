@@ -1,6 +1,8 @@
 const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, shell } = require('electron');
 const path = require('path');
 
+app.setName('BTC Ticker');
+
 let mainWindow = null;
 let tray = null;
 let priceData = { usd: null, usd_24h_change: null, last_updated: null };
@@ -17,6 +19,7 @@ function createWindow() {
     width: 220,
     height: 140,
     frame: false,
+    title: 'BTC Ticker',
     transparent: false,
     alwaysOnTop: true,
     resizable: false,
@@ -30,6 +33,7 @@ function createWindow() {
   });
 
   mainWindow.loadFile('index.html');
+  mainWindow.setTitle('BTC Ticker');
 
   mainWindow.on('close', (event) => {
     if (!app.isQuitting) {
@@ -44,13 +48,20 @@ function createWindow() {
 }
 
 function createTray() {
-  const iconPath = path.join(__dirname, 'assets', 'icon.png');
+  let iconPath;
   let trayIcon;
+
+  if (app.isPackaged) {
+    iconPath = path.join(process.resourcesPath, 'assets', 'tray_icon.png');
+  } else {
+    iconPath = path.join(__dirname, 'assets', 'tray_icon.png');
+  }
 
   try {
     trayIcon = nativeImage.createFromPath(iconPath);
     if (trayIcon.isEmpty()) {
-      trayIcon = nativeImage.createEmpty();
+      iconPath = path.join(__dirname, 'assets', 'icon.png');
+      trayIcon = nativeImage.createFromPath(iconPath);
     }
   } catch (e) {
     trayIcon = nativeImage.createEmpty();

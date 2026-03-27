@@ -1,5 +1,6 @@
 {
   "name": "btc-ticker",
+  "productName": "BTC Ticker",
   "version": "1.0.0",
   "description": "Bitcoin Price Ticker - macOS desktop floating window",
   "main": "main.js",
@@ -26,8 +27,13 @@
       }
     },
     "files": [
-      "**/*",
-      "assets/**"
+      "**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets"
+      }
     ],
     "directories": {
       "output": "dist"
