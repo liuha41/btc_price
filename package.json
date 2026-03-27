@@ -1,0 +1,36 @@
+{
+  "name": "btc-ticker",
+  "version": "1.0.0",
+  "description": "Bitcoin Price Ticker - macOS desktop floating window",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --dir",
+    "build:mac": "electron-builder --mac"
+  },
+  "keywords": ["bitcoin", "ticker", "electron", "macos"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.btc.ticker",
+    "productName": "BTC Ticker",
+    "mac": {
+      "category": "public.app-category.finance",
+      "icon": "assets/icon.png",
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "files": [
+      "**/*",
+      "assets/**"
+    ],
+    "directories": {
+      "output": "dist"
+    }
+  }
+}

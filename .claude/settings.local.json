@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c \"from PIL import Image; print\\(''PIL available''\\)\")",
+      "Bash(python3:*)",
+      "Bash(git init:*)",
+      "Bash(npm install:*)",
+      "Bash(timeout 10 npm start)",
+      "Bash(pkill -f \"btc-ticker\")",
+      "Bash(npm run:*)",
+      "Bash(git add:*)",
+      "Bash(git rm:*)"
+    ]
+  }
+}

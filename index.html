@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+  <title>BTC Ticker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 220px;
+      height: 140px;
+      background: rgba(30, 30, 30, 0.85);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', sans-serif;
+      color: #FFFFFF;
+      overflow: hidden;
+      -webkit-app-region: drag;
+      user-select: none;
+    }
+
+    .container {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btc-icon {
+      font-size: 18px;
+    }
+
+    .coin-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #FFFFFF;
+    }
+
+    .coin-symbol {
+      font-size: 12px;
+      color: #B0B0B0;
+    }
+
+    .price-section {
+      margin-bottom: 8px;
+    }
+
+    .price {
+      font-size: 24px;
+      font-weight: 700;
+      color: #FFFFFF;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price.loading {
+      opacity: 0.5;
+    }
+
+    .change {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .change.up {
+      color: #00C853;
+    }
+
+    .change.down {
+      color: #FF5252;
+    }
+
+    .change.neutral {
+      color: #B0B0B0;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    .updated-time {
+      font-size: 11px;
+      color: #B0B0B0;
+    }
+
+    .status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00C853;
+    }
+
+    .status.error {
+      background: #FF5252;
+    }
+
+    .status.loading {
+      background: #FFC107;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .context-menu {
+      position: fixed;
+      background: rgba(40, 40, 40, 0.95);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 4px 0;
+      min-width: 120px;
+      -webkit-app-region: no-drag;
+      display: none;
+      z-index: 1000;
+    }
+
+    .context-menu.show {
+      display: block;
+    }
+
+    .context-menu-item {
+      padding: 8px 16px;
+      font-size: 13px;
+      color: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .context-menu-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="container">
+    <div class="header">
+      <span class="btc-icon">₿</span>
+      <span class="coin-name">Bitcoin</span>
+      <span class="coin-symbol">(BTC)</span>
+    </div>
+
+    <div class="price-section">
+      <div class="price" id="price">--</div>
+      <div class="change neutral" id="change">
+        <span id="changeIcon">-</span>
+        <span id="changeValue">--</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span class="updated-time" id="updatedTime">Last updated: --</span>
+      <div class="status loading" id="status"></div>
+    </div>
+  </div>
+
+  <div class="context-menu" id="contextMenu">
+    <div class="context-menu-item" id="menuShowHide">显示/隐藏</div>
+    <div class="context-menu-item" id="menuRefresh">刷新价格</div>
+    <div class="context-menu-item" id="menuOpenWeb">查看详情</div>
+    <div class="context-menu-item" id="menuQuit">退出</div>
+  </div>
+
+  <script>
+    const priceEl = document.getElementById('price');
+    const changeEl = document.getElementById('change');
+    const changeIconEl = document.getElementById('changeIcon');
+    const changeValueEl = document.getElementById('changeValue');
+    const updatedTimeEl = document.getElementById('updatedTime');
+    const statusEl = document.getElementById('status');
+    const contextMenu = document.getElementById('contextMenu');
+
+    function formatPrice(price) {
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(price);
+    }
+
+    function formatChange(change) {
+      const sign = change >= 0 ? '+' : '';
+      return `${sign}${change.toFixed(2)}%`;
+    }
+
+    function formatTime(date) {
+      return date.toLocaleTimeString('en-US', {
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+
+    function updateUI(data) {
+      if (data.usd) {
+        priceEl.textContent = formatPrice(data.usd);
+        priceEl.classList.remove('loading');
+      } else {
+        priceEl.textContent = '--';
+      }
+
+      if (data.usd_24h_change !== null) {
+        const change = data.usd_24h_change;
+        changeValueEl.textContent = formatChange(change);
+
+        if (change > 0) {
+          changeEl.className = 'change up';
+          changeIconEl.textContent = '▲';
+        } else if (change < 0) {
+          changeEl.className = 'change down';
+          changeIconEl.textContent = '▼';
+        } else {
+          changeEl.className = 'change neutral';
+          changeIconEl.textContent = '-';
+        }
+      } else {
+        changeValueEl.textContent = '--';
+        changeEl.className = 'change neutral';
+        changeIconEl.textContent = '-';
+      }
+
+      if (data.last_updated) {
+        updatedTimeEl.textContent = `Last updated: ${formatTime(data.last_updated)}`;
+      }
+
+      statusEl.className = 'status';
+    }
+
+    function showLoading() {
+      priceEl.textContent = '...';
+      priceEl.classList.add('loading');
+      changeValueEl.textContent = '--';
+      changeEl.className = 'change neutral';
+      changeIconEl.textContent = '-';
+      statusEl.className = 'status loading';
+    }
+
+    function showError(message) {
+      priceEl.textContent = '--';
+      priceEl.classList.remove('loading');
+      changeValueEl.textContent = 'Error';
+      changeEl.className = 'change neutral';
+      changeIconEl.textContent = '-';
+      statusEl.className = 'status error';
+      updatedTimeEl.textContent = `Error: ${message}`;
+    }
+
+    function hideContextMenu() {
+      contextMenu.classList.remove('show');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      showLoading();
+      window.electronAPI.getPrice();
+
+      window.electronAPI.onPriceUpdate((data) => {
+        updateUI(data);
+      });
+
+      window.electronAPI.onPriceError((data) => {
+        showError(data.message);
+      });
+    });
+
+    document.addEventListener('click', () => {
+      hideContextMenu();
+    });
+
+    document.getElementById('container').addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      contextMenu.style.left = `${e.clientX}px`;
+      contextMenu.style.top = `${e.clientY}px`;
+      contextMenu.classList.add('show');
+    });
+
+    document.getElementById('container').addEventListener('dblclick', () => {
+      window.electronAPI.openCoinGecko();
+    });
+
+    document.getElementById('menuShowHide').addEventListener('click', () => {
+      hideContextMenu();
+      window.electronAPI.getPrice();
+    });
+
+    document.getElementById('menuRefresh').addEventListener('click', () => {
+      hideContextMenu();
+      showLoading();
+      window.electronAPI.getPrice();
+    });
+
+    document.getElementById('menuOpenWeb').addEventListener('click', () => {
+      hideContextMenu();
+      window.electronAPI.openCoinGecko();
+    });
+
+    document.getElementById('menuQuit').addEventListener('click', () => {
+      hideContextMenu();
+      window.electronAPI.quit();
+    });
+  </script>
+</body>
+</html>
