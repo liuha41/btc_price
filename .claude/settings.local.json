@@ -9,7 +9,9 @@
       "Bash(pkill -f \"btc-ticker\")",
       "Bash(npm run:*)",
       "Bash(git add:*)",
-      "Bash(git rm:*)"
+      "Bash(git rm:*)",
+      "Bash(git commit:*)",
+      "Bash(curl -s \"https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true\")"
     ]
   }
 }

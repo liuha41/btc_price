@@ -139,9 +139,7 @@ function startPriceRefresh() {
 }
 
 ipcMain.on('get-price', () => {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('price-update', priceData);
-  }
+  fetchPrice();
 });
 
 ipcMain.on('open-coingecko', () => {
