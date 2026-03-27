@@ -20,16 +20,17 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', sans-serif;
       color: #FFFFFF;
-      overflow: hidden;
       -webkit-app-region: drag;
       user-select: none;
+      overflow: visible;
     }
 
     .container {
       padding: 16px;
       display: flex;
       flex-direction: column;
-      height: 100%;
+      height: 140px;
+      overflow: hidden;
     }
 
     .header {
@@ -232,11 +233,10 @@
   </div>
 
   <div class="interval-menu" id="intervalMenu">
-    <div class="interval-menu-item" data-interval="1">1秒</div>
-    <div class="interval-menu-item" data-interval="5">5秒</div>
-    <div class="interval-menu-item" data-interval="10">10秒</div>
     <div class="interval-menu-item" data-interval="30">30秒</div>
     <div class="interval-menu-item selected" data-interval="60">60秒</div>
+    <div class="interval-menu-item" data-interval="120">2分钟</div>
+    <div class="interval-menu-item" data-interval="300">5分钟</div>
   </div>
 
   <script>
@@ -354,8 +354,8 @@
 
     document.getElementById('container').addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      contextMenu.style.left = `${e.clientX}px`;
-      contextMenu.style.top = `${e.clientY}px`;
+      contextMenu.style.left = '8px';
+      contextMenu.style.top = '8px';
       contextMenu.classList.add('show');
     });
 
