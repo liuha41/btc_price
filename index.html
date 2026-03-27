@@ -348,21 +348,11 @@
       hideIntervalMenu();
     });
 
-    document.getElementById('container').addEventListener('contextmenu', (e) => {
+    document.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      e.stopPropagation();
-      let x = e.screenX;
-      let y = e.screenY;
-      const menuWidth = 140;
-      const menuHeight = 200;
-      if (x + menuWidth > window.screen.width) {
-        x = window.screen.width - menuWidth - 10;
-      }
-      if (y + menuHeight > window.screen.height) {
-        y = window.screen.height - menuHeight - 10;
-      }
-      contextMenu.style.left = x + 'px';
-      contextMenu.style.top = y + 'px';
+      console.log('Context menu triggered');
+      contextMenu.style.left = (e.clientX + 10) + 'px';
+      contextMenu.style.top = (e.clientY + 10) + 'px';
       contextMenu.classList.add('show');
     });
 
