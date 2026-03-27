@@ -21,10 +21,7 @@
     "productName": "BTC Ticker",
     "mac": {
       "category": "public.app-category.finance",
-      "icon": "assets/icon.png",
-      "extendInfo": {
-        "LSUIElement": true
-      }
+      "icon": "assets/icon.png"
     },
     "files": [
       "**/*"
